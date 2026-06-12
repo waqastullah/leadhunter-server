@@ -1,1 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadHunter Pro — Real Google Maps Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0A0A0B;--surface:#111113;--surface2:#18181B;--surface3:#1E1E22;
+  --border:#27272A;--border2:#3F3F46;
+  --accent:#22C55E;--accent2:#16A34A;--accent-dim:rgba(34,197,94,0.12);
+  --warn:#F59E0B;--warn-dim:rgba(245,158,11,0.12);
+  --danger:#EF4444;--danger-dim:rgba(239,68,68,0.12);
+  --text:#FAFAFA;--text2:#A1A1AA;--text3:#71717A;
+  --mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh}
+button{cursor:pointer;border:none;background:none;font-family:'Inter',sans-serif}
+header{border-bottom:1px solid var(--border);padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(10,10,11,0.95);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.logo-text{font-size:15px;font-weight:600}
+.logo-badge{font-size:10px;background:var(--accent-dim);color:var(--accent);
+  border:1px solid rgba(34,197,94,.2);padding:2px 8px;border-radius:20px;font-weight:500}
+.h-stats{display:flex;gap:20px}
+.h-stat{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.h-stat span{color:var(--text);font-weight:500;font-family:var(--mono)}
+.server-bar{background:rgba(34,197,94,0.06);border-bottom:1px solid rgba(34,197,94,0.12);
+  padding:10px 32px;display:flex;align-items:center;gap:12px}
+.server-url-wrap{flex:1;display:flex;gap:8px}
+.server-input{flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:7px;padding:8px 14px;color:var(--text);font-family:var(--mono);
+  font-size:12px;outline:none;transition:border-color .2s}
+.server-input:focus{border-color:var(--accent)}
+.server-input::placeholder{color:var(--text3)}
+.server-connect{padding:8px 20px;background:var(--accent);color:#000;border-radius:7px;
+  font-size:12px;font-weight:600;transition:background .2s}
+.server-connect:hover{background:var(--accent2)}
+.srv-status{font-size:11px;display:flex;align-items:center;gap:6px}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--text3)}
+.sdot.on{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.srv-hint{font-size:11px;color:var(--text3)}
+main{padding:24px 32px;display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.panel-head h2{font-size:13px;font-weight:600}
+.ph-icon{width:22px;height:22px;border-radius:5px;background:var(--surface3);
+  display:flex;align-items:center;justify-content:center;font-size:11px}
+.panel-body{padding:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10.5px;font-weight:500;color:var(--text3);
+  letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:7px;padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;
+  font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.field input::placeholder{color:var(--text3)}
+.field select option{background:var(--surface2)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btype-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:14px}
+.btype{padding:7px 9px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:6px;font-size:11.5px;color:var(--text2);cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;gap:6px;user-select:none}
+.btype:hover{border-color:var(--border2);color:var(--text)}
+.btype.on{background:var(--accent-dim);border-color:rgba(34,197,94,.3);color:var(--accent)}
+.btn-search{width:100%;padding:11px;background:var(--accent);color:#000;
+  border-radius:8px;font-size:13px;font-weight:600;
+  transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-search:hover:not(:disabled){background:var(--accent2);transform:translateY(-1px)}
+.btn-search:disabled{opacity:.45;cursor:not-allowed}
+.spin{width:13px;height:13px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;
+  border-radius:50%;animation:spin .6s linear infinite;display:none}
+.btn-search.loading .spin{display:block}
+.btn-search.loading .btn-txt{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog-area{margin-top:14px;display:none}
+.prog-area.on{display:block}
+.prog-bar{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.prog-fill{height:100%;background:var(--accent);border-radius:2px;width:0;transition:width .5s ease}
+.prog-txt{font-size:11px;color:var(--text3);font-family:var(--mono)}
+.results-col{display:flex;flex-direction:column;gap:14px}
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tb-l{display:flex;align-items:center;gap:10px}
+.r-count{font-size:13px;color:var(--text2)}
+.r-count strong{color:var(--text);font-weight:600}
+.filter-btns{display:flex;gap:5px}
+.fbtn{padding:4px 11px;border-radius:5px;font-size:11px;font-weight:500;
+  border:1px solid var(--border);background:transparent;color:var(--text3);
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.fbtn:hover{border-color:var(--border2);color:var(--text)}
+.fbtn.on{background:var(--accent-dim);border-color:rgba(34,197,94,.3);color:var(--accent)}
+.fbtn.w.on{background:var(--warn-dim);border-color:rgba(245,158,11,.3);color:var(--warn)}
+.fbtn.d.on{background:var(--danger-dim);border-color:rgba(239,68,68,.3);color:var(--danger)}
+.tb-r{display:flex;gap:7px}
+.tb-btn{padding:6px 13px;border-radius:6px;font-size:11.5px;font-weight:500;
+  border:1px solid var(--border);background:var(--surface2);color:var(--text2);
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.tb-btn:hover{border-color:var(--border2);color:var(--text)}
+.tb-btn.pri{background:var(--accent-dim);border-color:rgba(34,197,94,.3);color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;transition:all .25s;cursor:pointer}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.card.no-web:hover{border-color:rgba(34,197,94,.4);box-shadow:0 8px 24px rgba(34,197,94,.12)}
+.card.bad-web:hover{border-color:rgba(245,158,11,.35)}
+.card-top{padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.card-info{flex:1;min-width:0}
+.card-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;margin-bottom:3px}
+.card-type{font-size:11px;color:var(--text3)}
+.cbadge{flex-shrink:0;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.b-none{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(34,197,94,.2)}
+.b-bad{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(245,158,11,.2)}
+.b-ok{background:rgba(113,113,122,.1);color:var(--text3);border:1px solid var(--border)}
+.card-meta{padding:0 16px 12px;display:flex;flex-direction:column;gap:4px}
+.mr{display:flex;align-items:flex-start;gap:7px;font-size:11.5px;color:var(--text3)}
+.mi{font-size:11px;width:15px;text-align:center;flex-shrink:0;margin-top:1px}
+.mv{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.mv.warn{color:var(--warn)}
+.opp-row{display:flex;align-items:center;gap:6px}
+.opp-bar{height:3px;border-radius:2px;background:var(--surface3);width:56px;overflow:hidden}
+.opp-fill{height:100%;border-radius:2px}
+.opp-pct{font-size:10.5px;color:var(--text3);font-family:var(--mono)}
+.card-foot{border-top:1px solid var(--border);padding:9px 16px;
+  display:flex;align-items:center;justify-content:space-between}
+.c-rating{display:flex;align-items:center;gap:4px;font-size:11.5px}
+.stars-s{color:#FBBF24;font-size:10px;letter-spacing:1px}
+.card-acts{display:flex;gap:5px}
+.ca{padding:4px 9px;border-radius:5px;font-size:10.5px;font-weight:500;
+  border:1px solid var(--border);background:transparent;color:var(--text3);
+  cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.ca:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.ca.pri{background:var(--accent-dim);border-color:rgba(34,197,94,.3);color:var(--accent)}
+.empty{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:60px 32px;text-align:center}
+.empty-icon{font-size:44px;margin-bottom:16px}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:8px}
+.empty-sub{font-size:13px;color:var(--text3);max-width:360px;margin:0 auto;line-height:1.7}
+.toast-area{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;
+  padding:13px 16px;display:flex;align-items:flex-start;gap:10px;min-width:260px;max-width:340px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  transform:translateX(120%);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateX(0)}
+.toast-body .tt{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.toast-body .tm{font-size:11.5px;color:var(--text3);line-height:1.5}
+.toast.success{border-color:rgba(34,197,94,.3)}
+.toast.warn{border-color:rgba(245,158,11,.3)}
+.toast.danger{border-color:rgba(239,68,68,.3)}
+</style>
+</head>
+<body>
 
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎯</div>
+    <div class="logo-text">LeadHunter Pro</div>
+    <div class="logo-badge">REAL DATA</div>
+  </div>
+  <div class="h-stats">
+    <div class="h-stat">🔍 Scanned: <span id="s-total">0</span></div>
+    <div class="h-stat">🔴 No Website: <span id="s-none">0</span></div>
+    <div class="h-stat">⚠️ Bad Website: <span id="s-bad">0</span></div>
+    <div class="h-stat">💰 Leads: <span id="s-leads">0</span></div>
+  </div>
+</header>
+
+<div class="server-bar">
+  <div style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--accent);white-space:nowrap">🖥️ Server URL</div>
+  <div class="server-url-wrap">
+    <input class="server-input" id="server-url" type="text" placeholder="https://your-app.onrender.com  (paste your Render URL here)" value="">
+    <button class="server-connect" onclick="connectServer()">Connect</button>
+  </div>
+  <div class="srv-status">
+    <div class="sdot" id="sdot"></div>
+    <span id="srv-txt" style="font-size:11px;color:var(--text3)">Not connected</span>
+  </div>
+  <div class="srv-hint">🔒 Your API key is safe on the server</div>
+</div>
+
+<main>
+  <div class="panel">
+    <div class="panel-head"><div class="ph-icon">🔍</div><h2>Search Settings</h2></div>
+    <div class="panel-body">
+      <div class="field">
+        <label>City</label>
+        <input type="text" id="inp-city" placeholder="Karachi, Lahore, Dubai..." value="Karachi">
+      </div>
+      <div class="field">
+        <label>Specific Area</label>
+        <input type="text" id="inp-area" placeholder="Defence, Gulshan, Clifton...">
+      </div>
+      <div class="field">
+        <label>Business Types</label>
+        <div class="btype-grid">
+          <div class="btype on" data-val="restaurant">🍽️ Restaurants</div>
+          <div class="btype on" data-val="beauty_salon">💇 Salons</div>
+          <div class="btype on" data-val="gym">🏋️ Gyms</div>
+          <div class="btype on" data-val="doctor">🏥 Clinics</div>
+          <div class="btype on" data-val="lawyer">⚖️ Law Firms</div>
+          <div class="btype on" data-val="real_estate_agency">🏠 Real Estate</div>
+          <div class="btype" data-val="hotel">🏨 Hotels</div>
+          <div class="btype" data-val="school">🏫 Schools</div>
+          <div class="btype" data-val="pharmacy">💊 Pharmacy</div>
+          <div class="btype" data-val="clothing_store">👗 Boutiques</div>
+          <div class="btype" data-val="dentist">🦷 Dentists</div>
+          <div class="btype" data-val="car_repair">🚗 Auto Repair</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Max Results</label>
+          <select id="inp-count">
+            <option value="10">10 per type</option>
+            <option value="20" selected>20 per type</option>
+            <option value="40">40 per type</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Show</label>
+          <select id="inp-show">
+            <option value="leads">Leads only</option>
+            <option value="all">All businesses</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-search" id="btn-search" onclick="startSearch()" disabled>
+        <div class="spin"></div>
+        <span class="btn-txt">🖥️ Connect Server First</span>
+      </button>
+      <div class="prog-area" id="prog-area">
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+        <div class="prog-txt" id="prog-txt">Starting...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-col">
+    <div class="empty" id="empty-state">
+      <div class="empty-icon">🗺️</div>
+      <div class="empty-title">Connect Your Server to Start</div>
+      <div class="empty-sub">Follow the setup guide below. Once your free Render server is running, paste the URL above and click Connect. Then search any city for real leads from Google Maps.</div>
+    </div>
+    <div id="res-area" style="display:none;flex-direction:column;gap:12px">
+      <div class="toolbar">
+        <div class="tb-l">
+          <div class="r-count" id="r-count"><strong>0</strong> leads found</div>
+          <div class="filter-btns">
+            <button class="fbtn on" onclick="filterCards('all',this)">All</button>
+            <button class="fbtn d" onclick="filterCards('no-web',this)">🔴 No Website</button>
+            <button class="fbtn w" onclick="filterCards('bad-web',this)">⚠️ Bad Website</button>
+          </div>
+        </div>
+        <div class="tb-r">
+          <button class="tb-btn" onclick="exportCSV()">📥 CSV</button>
+          <button class="tb-btn pri" onclick="copyAllMsgs()">📋 Copy All</button>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-area" id="toast-area"></div>
+
+<script>
+let SERVER = '';
+let allLeads = [];
+let sTotal=0,sNone=0,sBad=0,sLeads=0;
+
+document.querySelectorAll('.btype').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+
+async function connectServer() {
+  let url = document.getElementById('server-url').value.trim().replace(/\/$/,'');
+  if (!url) { toast('Enter URL','Paste your Render server URL.','warn'); return; }
+  if (!url.startsWith('http')) url = 'https://' + url;
+  try {
+    document.getElementById('srv-txt').textContent = 'Connecting...';
+    const res  = await fetch(url + '/api/health');
+    const data = await res.json();
+    if (data.status === 'ok') {
+      SERVER = url;
+      document.getElementById('sdot').classList.add('on');
+      document.getElementById('srv-txt').textContent = 'Connected ✓';
+      document.getElementById('srv-txt').style.color = 'var(--accent)';
+      const btn = document.getElementById('btn-search');
+      btn.disabled = false;
+      btn.querySelector('.btn-txt').textContent = '🚀 Start Hunting';
+      toast('Server Connected!','Real Google Maps data ready.','success');
+    }
+  } catch(e) {
+    document.getElementById('srv-txt').textContent = 'Failed to connect';
+    toast('Connection Failed','Check the URL and make sure the server is running.','danger');
+  }
+}
+
+async function startSearch() {
+  if (!SERVER) { toast('Connect Server','Paste your server URL first.','warn'); return; }
+  const city  = document.getElementById('inp-city').value.trim();
+  const area  = document.getElementById('inp-area').value.trim();
+  const count = parseInt(document.getElementById('inp-count').value);
+  const types = [...document.querySelectorAll('.btype.on')].map(b=>b.dataset.val);
+  if (!city)         { toast('Enter City','Type a city name.','warn'); return; }
+  if (!types.length) { toast('Select Types','Pick at least one business type.','warn'); return; }
+
+  allLeads=[];sTotal=sNone=sBad=sLeads=0;updateStats();
+  document.getElementById('cards').innerHTML='';
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('res-area').style.display='flex';
+
+  const btn=document.getElementById('btn-search');
+  btn.disabled=true;btn.classList.add('loading');
+  document.getElementById('prog-area').classList.add('on');
+
+  const location = area ? `${area}, ${city}` : city;
+
+  // Geocode
+  setProgress(5, `Locating ${location}...`);
+  const geoRes  = await fetch(`${SERVER}/api/geocode?address=${encodeURIComponent(location)}`);
+  const geoData = await geoRes.json();
+  if (!geoData.results || !geoData.results.length) {
+    toast('Location Not Found','Try a different city name.','warn');
+    btn.disabled=false;btn.classList.remove('loading');return;
+  }
+  const {lat,lng} = geoData.results[0].geometry.location;
+
+  for (let i=0;i<types.length;i++) {
+    setProgress(10 + Math.round((i/types.length)*85), `Scanning ${types[i].replace('_',' ')}s...`);
+    await searchType(types[i], lat, lng, count);
+    await sleep(300);
+  }
+
+  setProgress(100,`Done — ${allLeads.length} leads found.`);
+  document.getElementById('r-count').innerHTML=`<strong>${allLeads.length}</strong> leads found`;
+  btn.disabled=false;btn.classList.remove('loading');
+  btn.querySelector('.btn-txt').textContent='🔄 Search Again';
+
+  const noWeb=allLeads.filter(l=>l.status==='no-web').length;
+  toast(`🎯 ${allLeads.length} Real Leads!`,`${noWeb} businesses have NO website.`,'success');
+  setTimeout(()=>document.getElementById('prog-area').classList.remove('on'),3000);
+}
+
+async function searchType(type, lat, lng, maxCount) {
+  try {
+    let fetched=0, pageToken=null;
+    do {
+      let url=`${SERVER}/api/nearby?lat=${lat}&lng=${lng}&type=${type}`;
+      if (pageToken) url+=`&pagetoken=${pageToken}`;
+      const data = await (await fetch(url)).json();
+      if (data.status==='REQUEST_DENIED'){toast('API Error',data.error_message||'Check API key on server.','danger');return;}
+      const places = data.results||[];
+      for (const p of places) {
+        if (fetched>=maxCount) break;
+        await processPlace(p, type);
+        fetched++;
+        await sleep(150);
+      }
+      pageToken = data.next_page_token||null;
+      if (pageToken) await sleep(2000);
+    } while(pageToken && fetched<maxCount);
+  } catch(e) { console.error(e); }
+}
+
+async function processPlace(place, type) {
+  try {
+    const detData = await (await fetch(`${SERVER}/api/details?place_id=${place.place_id}`)).json();
+    const det = detData.result||{};
+    const hasWeb = !!det.website;
+    const isBad  = hasWeb && ['facebook.com','instagram.com','twitter.com','wix.com/web/offline','blogspot.com'].some(b=>det.website.includes(b));
+    const status = !hasWeb?'no-web':isBad?'bad-web':'has-web';
+    let score = 50;
+    if (status==='no-web') score+=35;
+    if (status==='bad-web') score+=20;
+    if ((det.rating||0)>=4) score+=10;
+    if ((det.user_ratings_total||0)>=50) score+=5;
+    score=Math.min(score,99);
+
+    sTotal++;
+    if (status==='no-web'){sNone++;sLeads++;}
+    if (status==='bad-web'){sBad++;sLeads++;}
+    updateStats();
+
+    const lead={
+      name:det.name||place.name,
+      type:type.replace(/_/g,' '),
+      address:det.formatted_address||'',
+      phone:det.formatted_phone_number||'',
+      website:det.website||null,
+      rating:det.rating||place.rating||0,
+      reviews:det.user_ratings_total||place.user_ratings_total||0,
+      status,score,
+      issue:status==='no-web'?'No website on Google':isBad?`Using ${det.website?.split('/')[2]} — not a real site`:null
+    };
+
+    const showOnly=document.getElementById('inp-show').value;
+    if (showOnly==='leads'&&status==='has-web'){allLeads.push(lead);return;}
+    allLeads.push(lead);
+    renderCard(lead);
+  } catch(e){console.error(e);}
+}
+
+function renderCard(b) {
+  const bc=b.status==='no-web'?'b-none':b.status==='bad-web'?'b-bad':'b-ok';
+  const bt=b.status==='no-web'?'🔴 No Website':b.status==='bad-web'?'⚠️ Bad Website':'✅ Has Website';
+  const fc=b.status==='no-web'?'#22C55E':b.status==='bad-web'?'#F59E0B':'#52525B';
+  const bStr=JSON.stringify(b).replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+  const c=document.createElement('div');
+  c.className=`card ${b.status==='no-web'?'no-web':b.status==='bad-web'?'bad-web':''}`;
+  c.dataset.status=b.status;
+  c.innerHTML=`
+    <div class="card-top">
+      <div class="card-info"><div class="card-name">${b.name}</div><div class="card-type">${cap(b.type)}</div></div>
+      <div class="cbadge ${bc}">${bt}</div>
+    </div>
+    <div class="card-meta">
+      ${b.address?`<div class="mr"><span class="mi">📍</span><span class="mv">${b.address.split(',').slice(0,2).join(',')}</span></div>`:''}
+      ${b.phone?`<div class="mr"><span class="mi">📞</span><span class="mv">${b.phone}</span></div>`:'<div class="mr"><span class="mi">📞</span><span class="mv" style="color:var(--text3)">Not listed</span></div>'}
+      ${b.issue?`<div class="mr"><span class="mi">⚠️</span><span class="mv warn">${b.issue}</span></div>`:''}
+      <div class="mr" style="margin-top:4px"><span class="mi">💰</span>
+        <div class="opp-row">
+          <div class="opp-bar"><div class="opp-fill" style="width:${b.score}%;background:${fc}"></div></div>
+          <span class="opp-pct">${b.score}%</span>
+        </div>
+      </div>
+    </div>
+    <div class="card-foot">
+      <div class="c-rating"><span class="stars-s">${stars(b.rating)}</span><span style="color:var(--text2);font-weight:500">${b.rating||'—'}</span><span style="color:var(--text3)">(${b.reviews})</span></div>
+      <div class="card-acts">
+        <button class="ca" onclick="event.stopPropagation();cpMsg('${bStr}')">📋</button>
+        <button class="ca pri" onclick="event.stopPropagation();openWA('${bStr}')">💬 WhatsApp</button>
+      </div>
+    </div>`;
+  document.getElementById('cards').prepend(c);
+}
+
+function filterCards(type,btn){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.card').forEach(c=>{c.style.display=(type==='all'||c.dataset.status===type)?'':  'none';});}
+function getMsg(b){const city=document.getElementById('inp-city').value;const issue=b.status==='no-web'?`I noticed ${b.name} doesn't have a website yet.`:`I noticed ${b.name}'s website could use a modern update.`;return `Hi! I'm a web developer in ${city}. ${issue} I build professional, mobile-friendly websites in 24 hours starting from Rs. 20,000. I'll send a free preview before any payment. Interested? 😊`;}
+function openWA(bStr){const b=JSON.parse(bStr.replace(/&quot;/g,'"'));const p=(b.phone||'').replace(/[^0-9]/g,'');window.open(p?`https://wa.me/${p}?text=${encodeURIComponent(getMsg(b))}`:`https://wa.me/?text=${encodeURIComponent(getMsg(b))}`,'_blank');}
+function cpMsg(bStr){const b=JSON.parse(bStr.replace(/&quot;/g,'"'));navigator.clipboard.writeText(getMsg(b)).then(()=>toast('Copied!',`Message for ${b.name} ready.`,'success'));}
+function copyAllMsgs(){const leads=allLeads.filter(b=>b.status!=='has-web');if(!leads.length){toast('No Leads','Run a search first.','warn');return;}navigator.clipboard.writeText(leads.map(b=>`--- ${b.name} (${b.phone||'no phone'}) ---\n${getMsg(b)}`).join('\n\n')).then(()=>toast('All Copied!',`${leads.length} messages ready.`,'success'));}
+function exportCSV(){if(!allLeads.length){toast('No Data','Run a search first.','warn');return;}const h=['Name','Type','Address','Phone','Rating','Reviews','Website','Status','Score'];const rows=allLeads.map(b=>[`"${b.name}"`,`"${b.type}"`,`"${b.address}"`,`"${b.phone}"`,b.rating,b.reviews,`"${b.website||''}"`,b.status,b.score]);const csv=[h,...rows].map(r=>r.join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`leads-${Date.now()}.csv`;a.click();toast('Exported!',`${allLeads.length} leads saved.`,'success');}
+function updateStats(){document.getElementById('s-total').textContent=sTotal;document.getElementById('s-none').textContent=sNone;document.getElementById('s-bad').textContent=sBad;document.getElementById('s-leads').textContent=sLeads;}
+function setProgress(p,t){document.getElementById('prog-fill').style.width=p+'%';document.getElementById('prog-txt').textContent=t;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+function stars(r){const f=Math.floor(r||0);return'★'.repeat(f)+'☆'.repeat(5-f);}
+function toast(title,msg,type='success'){const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=`<div style="font-size:18px">${type==='success'?'✅':type==='danger'?'❌':'⚠️'}</div><div class="toast-body"><div class="tt">${title}</div><div class="tm">${msg}</div></div>`;document.getElementById('toast-area').appendChild(el);setTimeout(()=>el.classList.add('show'),50);setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400);},4500);}
+</script>
+</body>
+</html>
